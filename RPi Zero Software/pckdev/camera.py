@@ -45,10 +45,11 @@ def captureImage(exposure, gain, flip, raw = False): #Exposure [s], Gain [-], Fl
             raw_16bit = raw_bytes.view(np.uint16)
 
             image_cropped = raw_16bit[:3040, :4056]
-            blocks = image_cropped.reshape(1520, 2, 2028, 2)
-            image_binned = (blocks.astype(np.uint32).sum(axis=(1, 3)) // 4).astype(np.uint16)
 
-            image_out = image_binned * 16
+            raw_scaled = image_cropped * 16 #Scale from 12-bit to 16-bit
+
+            debayered = cv2.cvtColor(raw_scaled, cv2.COLOR_BAYER_BG2BGR)
+            image_out = cv2.cvtColor(debayered, cv2.COLOR_BGR2GRAY)
 
     else:
             #Fetch the standard RGB image

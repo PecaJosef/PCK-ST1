@@ -10,7 +10,7 @@ star_distances = np.load("/home/pck/repo/PCK-ST1/RPi Zero Software/pckdev/databa
 star_Polaris_RA_angle = np.load("/home/pck/repo/PCK-ST1/RPi Zero Software/pckdev/database/star_Polaris_RA_angle.npy")
 #star_RA_hours = np.load("database/star_RA_hours.npy")
 
-defaultPixPerArcmin = (2028)/(14.334*60) #Default pixels per arminute - for 25mm lens and Raspberry Pi HQ Camera
+defaultPixPerArcmin = (4056)/(14.334*60) #Default pixels per arminute - for 25mm lens and Raspberry Pi HQ Camera
 
 '''
 def imagePreprocessing(image):
@@ -41,14 +41,17 @@ def imagePreprocessing(image):
 '''
 
 def imagePreprocessing(image):
+  #Blurr the image to reduce the influence of noise
+  image = cv2.GaussianBlur(image, (9, 9), 0)
   #Get mean pixel value from the image
   mean = np.mean(image)
   std = np.std(image)
 
-  _, thresholded = cv2.threshold(image, 1*mean+6*std, 255, cv2.THRESH_BINARY)
+  #Turn the image to B&W (stars - white, background - black)
+  _, thresholded = cv2.threshold(image, 1*mean+1.5*std, 255, cv2.THRESH_BINARY)
 
   thresholded = thresholded.astype(np.uint8)
-  
+
   cv2.imwrite('thresholded.jpg', thresholded)
   return thresholded
 
